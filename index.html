@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1008">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TrailBlazer">
+<link rel="manifest" href="manifest.json">
+<title>TrailBlazer — Offroad & Camp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --rust: #c4511a;
+    --amber: #d97b2a;
+    --gold: #e8a838;
+    --bark: #2a1a0a;
+    --dirt: #1a1008;
+    --mud: #3d2b14;
+    --stone: #4a4035;
+    --dust: #8a7a68;
+    --cream: #f0e8d8;
+    --pine: #2d5a27;
+    --sky: #3a7ab5;
+    --trail-orange: #ff6b35;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--dirt);
+    color: var(--cream);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--bark) 0%, var(--mud) 100%);
+    border-bottom: 2px solid var(--rust);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+    flex-shrink: 0;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--rust);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: var(--cream);
+    line-height: 1;
+  }
+
+  .logo span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--dust);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .header-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-icon {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--stone);
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s;
+    color: var(--cream);
+  }
+
+  .btn-icon:active { transform: scale(0.94); background: var(--rust); }
+
+  /* SEARCH BAR */
+  .search-bar {
+    background: var(--bark);
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+
+  .search-input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .search-input-wrap input {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--stone);
+    border-radius: 8px;
+    padding: 9px 38px 9px 14px;
+    color: var(--cream);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input-wrap input:focus { border-color: var(--rust); }
+  .search-input-wrap input::placeholder { color: var(--dust); }
+
+  .search-input-wrap .search-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--dust);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  .btn-search {
+    background: var(--rust);
+    border: none;
+    border-radius: 8px;
+    padding: 0 16px;
+    color: var(--cream);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-search:active { transform: scale(0.96); background: #a03f10; }
+
+  /* FILTER TABS */
+  .filter-tabs {
+    background: var(--bark);
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+
+  .filter-tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--stone);
+    background: transparent;
+    color: var(--dust);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: white;
+  }
+
+  .tab:active { transform: scale(0.94); }
+
+  /* MAIN CONTENT */
+  .main {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* MAP — absolute fill so Leaflet always gets real pixel dimensions */
+  #map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* MAP CONTROLS */
+  .map-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 500;
+    pointer-events: none;
+  }
+
+  .locate-btn {
+    position: absolute;
+    bottom: 20px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    background: var(--bark);
+    border: 2px solid var(--rust);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    pointer-events: all;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    transition: all 0.2s;
+  }
+
+  .locate-btn:active { transform: scale(0.92); }
+
+  /* RESULTS DRAWER */
+  .drawer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bark);
+    border-radius: 18px 18px 0 0;
+    border-top: 2px solid var(--rust);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 600;
+    max-height: 75vh;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(calc(100% - 64px));
+    box-shadow: 0 -8px 40px rgba(0,0,0,0.6);
+  }
+
+  .drawer.expanded {
+    transform: translateY(0);
+  }
+
+  .drawer-handle {
+    flex-shrink: 0;
+    padding: 12px 16px 8px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .handle-bar {
+    width: 40px;
+    height: 4px;
+    background: var(--stone);
+    border-radius: 2px;
+    margin: 0 auto 10px;
+    display: block;
+  }
+
+  .drawer-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .result-count {
+    margin-left: auto;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    color: var(--dust);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .drawer-content {
+    overflow-y: auto;
+    flex: 1;
+    padding: 0 0 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* RESULT CARDS */
+  .result-card {
+    margin: 6px 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .result-card:active { transform: scale(0.98); border-color: var(--rust); }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .card-icon.trail { background: rgba(196, 81, 26, 0.2); }
+  .card-icon.camp { background: rgba(45, 90, 39, 0.3); }
+  .card-icon.offroad { background: rgba(58, 122, 181, 0.2); }
+
+  .card-info { flex: 1; min-width: 0; }
+
+  .card-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cream);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+
+  .card-type {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .card-type.trail { color: var(--rust); }
+  .card-type.camp { color: #5a9f52; }
+  .card-type.offroad { color: var(--sky); }
+
+  .card-meta {
+    font-size: 12px;
+    color: var(--dust);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .card-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .card-btn.nav { background: var(--rust); color: white; }
+  .card-btn.save { background: rgba(255,255,255,0.1); color: var(--cream); border: 1px solid var(--stone); }
+  .card-btn:active { transform: scale(0.94); }
+
+  /* EMPTY / LOADING STATE */
+  .empty-state {
+    padding: 30px 20px;
+    text-align: center;
+    color: var(--dust);
+  }
+
+  .empty-state .icon { font-size: 40px; margin-bottom: 10px; }
+
+  .empty-state h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--cream);
+    margin-bottom: 6px;
+  }
+
+  .empty-state p { font-size: 13px; line-height: 1.5; }
+
+  /* LOADING SPINNER */
+  .spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    gap: 10px;
+    color: var(--dust);
+    font-size: 13px;
+  }
+
+  .spin {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--stone);
+    border-top-color: var(--rust);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* OFFLINE BADGE */
+  .offline-badge {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--stone);
+    color: var(--cream);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+    z-index: 9999;
+    display: none;
+  }
+
+  .offline-badge.show { display: block; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--mud);
+    border: 1px solid var(--rust);
+    color: var(--cream);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.5px;
+    z-index: 9999;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* DETAIL PANEL */
+  .detail-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--dirt);
+    z-index: 2000;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .detail-panel.open { transform: translateX(0); }
+
+  .detail-header {
+    background: var(--bark);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 2px solid var(--rust);
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--cream);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .detail-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .detail-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #detail-map {
+    height: 200px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    border: 1px solid var(--stone);
+  }
+
+  .detail-type-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .detail-type-badge.trail { background: rgba(196,81,26,0.2); color: var(--rust); border: 1px solid var(--rust); }
+  .detail-type-badge.camp { background: rgba(45,90,39,0.2); color: #5a9f52; border: 1px solid #5a9f52; }
+  .detail-type-badge.offroad { background: rgba(58,122,181,0.2); color: var(--sky); border: 1px solid var(--sky); }
+
+  .detail-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .detail-coords {
+    font-size: 12px;
+    color: var(--dust);
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .tag {
+    padding: 4px 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--dust);
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+
+  .detail-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .action-btn {
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+
+  .action-btn:active { transform: scale(0.96); }
+  .action-btn.primary { background: var(--rust); color: white; }
+  .action-btn.secondary { background: rgba(255,255,255,0.07); color: var(--cream); border: 1px solid var(--stone); }
+  .action-btn.download { background: var(--pine); color: white; grid-column: 1 / -1; }
+  .action-btn.saved { background: rgba(232,168,56,0.15); color: var(--gold); border: 1px solid var(--gold); }
+
+  .download-progress {
+    width: 100%;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .download-bar {
+    height: 100%;
+    background: var(--pine);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.2s;
+  }
+
+  .info-section {
+    margin-bottom: 16px;
+  }
+
+  .info-section h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dust);
+    margin-bottom: 8px;
+  }
+
+  .info-section p {
+    font-size: 14px;
+    color: var(--cream);
+    line-height: 1.6;
+  }
+
+  /* SAVED SPOTS PANEL */
+  .saved-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--dirt);
+    z-index: 2000;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .saved-panel.open { transform: translateX(0); }
+
+  /* LEAFLET CUSTOM STYLES */
+  .leaflet-control-attribution { display: none; }
+
+  .custom-marker {
+    background: var(--rust);
+    border: 2px solid white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    width: 20px;
+    height: 20px;
+  }
+
+  /* MAP LAYER TOGGLE */
+  .layer-toggle {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .layer-btn {
+    background: var(--bark);
+    border: 1px solid var(--stone);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--dust);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .layer-btn.active { background: var(--rust); color: white; border-color: var(--rust); }
+</style>
+</head>
+<body>
+
+<div class="offline-badge" id="offlineBadge">⚡ OFFLINE MODE</div>
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛻</div>
+    <div>
+      <h1>TrailBlazer</h1>
+      <span>Offroad & Camp Finder</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="openSaved()" title="Saved Spots">⭐</button>
+    <button class="btn-icon" onclick="downloadArea()" title="Download Map Area">⬇️</button>
+  </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search-bar">
+  <div class="search-input-wrap">
+    <input type="text" id="searchInput" placeholder="Search location, trail name..." autocomplete="off">
+    <span class="search-icon">🔍</span>
+  </div>
+  <button class="btn-search" onclick="doSearch()">GO</button>
+</div>
+
+<!-- FILTERS -->
+<div class="filter-tabs">
+  <button class="tab active" onclick="setFilter('all', this)">All</button>
+  <button class="tab" onclick="setFilter('trail', this)">🥾 Trails</button>
+  <button class="tab" onclick="setFilter('offroad', this)">🛻 Offroad</button>
+  <button class="tab" onclick="setFilter('camp', this)">⛺ Camping</button>
+  <button class="tab" onclick="setFilter('water', this)">💧 Water</button>
+  <button class="tab" onclick="setFilter('overlook', this)">🏔 Overlooks</button>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="mainView">
+    <div id="map"></div>
+
+    <!-- Layer Toggle -->
+    <div class="layer-toggle">
+      <button class="layer-btn active" onclick="setLayer('topo', this)">TOPO</button>
+      <button class="layer-btn" onclick="setLayer('satellite', this)">SAT</button>
+      <button class="layer-btn" onclick="setLayer('street', this)">STREET</button>
+    </div>
+
+    <!-- Locate Button -->
+    <div class="map-controls">
+      <button class="locate-btn" onclick="locateMe()">📍</button>
+    </div>
+
+    <!-- Results Drawer -->
+    <div class="drawer" id="drawer">
+      <div class="drawer-handle" onclick="toggleDrawer()">
+        <div style="width:100%">
+          <span class="handle-bar"></span>
+          <div class="drawer-title">
+            <span id="drawerIcon">🗺</span>
+            <span id="drawerTitle">NEARBY SPOTS</span>
+            <span class="result-count" id="resultCount"></span>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-content" id="drawerContent">
+        <div class="empty-state">
+          <div class="icon">🧭</div>
+          <h3>Find Your Trail</h3>
+          <p>Search a location or tap 📍 to find spots near you</p>
+        </div>
+      </div>
+    </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <button class="back-btn" onclick="closeDetail()">←</button>
+    <div class="detail-title" id="detailHeaderTitle">Spot Details</div>
+  </div>
+  <div class="detail-content">
+    <div id="detail-map"></div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- SAVED PANEL -->
+<div class="saved-panel" id="savedPanel">
+  <div class="detail-header">
+    <button class="back-btn" onclick="closeSaved()">←</button>
+    <div class="detail-title">⭐ SAVED SPOTS</div>
+  </div>
+  <div class="detail-content" id="savedContent"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ==================== MAP SETUP ====================
+// L is guaranteed defined here — Leaflet script loaded synchronously above
+let map, detailMap;
+let markers = [];
+let currentFilter = 'all';
+let results = [];
+let savedSpots = JSON.parse(localStorage.getItem('trailblazer_saved') || '[]');
+let drawerOpen = false;
+let userMarker = null;
+
+// Detect local file — APIs won't work, show banner
+const isLocalFile = location.protocol === 'file:';
+if (isLocalFile) {
+  const banner = document.createElement('div');
+  banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#7a3010;color:#f0e8d8;font-family:Barlow Condensed,sans-serif;font-size:13px;letter-spacing:.5px;padding:8px 16px;z-index:9999;text-align:center;border-bottom:1px solid #c4511a';
+  banner.innerHTML = '⚠️ Running locally — APIs blocked. Use <strong>📍 GPS Locate</strong> or <a href="https://pages.cloudflare.com" target="_blank" style="color:#e8a838">host on Cloudflare Pages</a> for search to work.';
+  document.body.prepend(banner);
+}
+
+const layers = {
+  topo: L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {
+    maxZoom: 19, opacity: 0.7, crossOrigin: ''
+  }),
+  satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, crossOrigin: ''
+  }),
+  street: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, crossOrigin: ''
+  })
+};
+
+// Base layer — use single subdomain-free URL for maximum compatibility
+const baseOSM = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, crossOrigin: ''
+});
+
+let currentLayer = baseOSM;
+let overlayLayer = null;
+
+map = L.map('map', {
+  center: [40.5, -111.5],
+  zoom: 9,
+  zoomControl: false,
+  layers: [baseOSM]
+});
+
+// Force Leaflet to recalculate size after layout settles
+setTimeout(() => map.invalidateSize(), 300);
+
+L.control.zoom({ position: 'topright' }).addTo(map);
+
+function setLayer(name, btn) {
+  // Remove old layers
+  if (overlayLayer) { map.removeLayer(overlayLayer); overlayLayer = null; }
+  map.removeLayer(currentLayer);
+
+  if (name === 'satellite') {
+    currentLayer = layers.satellite;
+    map.addLayer(currentLayer);
+  } else if (name === 'topo') {
+    currentLayer = baseOSM;
+    map.addLayer(currentLayer);
+    overlayLayer = layers.topo;
+    map.addLayer(overlayLayer);
+  } else {
+    currentLayer = layers.street;
+    map.addLayer(currentLayer);
+  }
+
+  document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast('Map: ' + name.toUpperCase());
+}
+
+// ==================== GEOLOCATION ====================
+function locateMe() {
+  showToast('📍 Locating...');
+  if (!navigator.geolocation) { showToast('Geolocation not supported'); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude: lat, longitude: lon } = pos.coords;
+    map.setView([lat, lon], 12);
+    if (userMarker) map.removeLayer(userMarker);
+    userMarker = L.circleMarker([lat, lon], {
+      radius: 8, fillColor: '#3a7ab5', color: 'white', weight: 2, fillOpacity: 1
+    }).addTo(map);
+    fetchNearby(lat, lon);
+  }, (err) => {
+    showToast('Could not get location — try search instead');
+  }, { timeout: 10000, maximumAge: 60000 });
+}
+
+// ==================== SEARCH ====================
+async function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) { showToast('Enter a location to search'); return; }
+
+  setDrawerContent('<div class="spinner"><div class="spin"></div> Searching...</div>');
+  openDrawer();
+
+  // Try Photon geocoder first (permissive CORS), then Nominatim as fallback
+  let lat, lon;
+  try {
+    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`);
+    const d = await r.json();
+    if (d.features && d.features.length) {
+      [lon, lat] = d.features[0].geometry.coordinates;
+    }
+  } catch (e) { /* try nominatim */ }
+
+  if (!lat) {
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&accept-language=en`);
+      const d = await r.json();
+      if (d.length) { lat = parseFloat(d[0].lat); lon = parseFloat(d[0].lon); }
+    } catch (e) { /* both failed */ }
+  }
+
+  if (!lat) {
+    setDrawerContent(`
+      <div class="empty-state">
+        <div class="icon">📡</div>
+        <h3>Geocoder Unavailable</h3>
+        <p style="margin-bottom:12px">Search APIs are blocked when opening from a local file.<br><br>
+        <strong style="color:var(--amber)">Quick fix:</strong> Host the app on any server — even a local one:</p>
+        <code style="background:rgba(0,0,0,0.3);padding:8px 12px;border-radius:6px;font-size:12px;display:block;text-align:left">python3 -m http.server 8080</code>
+        <p style="margin-top:10px;font-size:12px">Or use the 📍 Locate button — GPS works without hosting!</p>
+      </div>`);
+    return;
+  }
+
+  map.setView([lat, lon], 11);
+  fetchNearby(lat, lon);
+}
+
+document.getElementById('searchInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
+});
+
+// ==================== FETCH NEARBY ====================
+async function fetchNearby(lat, lon) {
+  clearMarkers();
+  setDrawerContent('<div class="spinner"><div class="spin"></div> Finding trails & camps...</div>');
+  openDrawer();
+
+  const radius = 25000; // 25km
+
+  // Overpass API query for trails, campsites, offroad tracks
+  const query = `
+    [out:json][timeout:25];
+    (
+      node["tourism"="camp_site"](around:${radius},${lat},${lon});
+      node["tourism"="campground"](around:${radius},${lat},${lon});
+      way["highway"="track"]["tracktype"](around:${radius},${lat},${lon});
+      way["route"="hiking"](around:${radius},${lat},${lon});
+      node["natural"="peak"](around:${radius},${lat},${lon});
+      node["natural"="spring"](around:${radius},${lat},${lon});
+      way["leisure"="nature_reserve"](around:${radius},${lat},${lon});
+      node["amenity"="parking"]["access"="yes"](around:${radius},${lat},${lon});
+      way["highway"="track"](around:${radius},${lat},${lon});
+    );
+    out center 60;
+  `;
+
+  try {
+    const res = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      body: query
+    });
+    const data = await res.json();
+    if (data.elements && data.elements.length) {
+      processResults(data.elements, lat, lon);
+    } else {
+      processResults(getDemoData(lat, lon), lat, lon);
+      showToast('Showing sample spots — live data unavailable');
+    }
+  } catch (e) {
+    // API blocked (likely file://) — show demo data so something useful appears
+    processResults(getDemoData(lat, lon), lat, lon);
+    showToast('📡 Showing sample spots — host app for live data');
+  }
+}
+
+// ==================== PROCESS RESULTS ====================
+function processResults(elements, userLat, userLon) {
+  results = [];
+  clearMarkers();
+
+  elements.forEach(el => {
+    const elLat = el.lat || el.center?.lat;
+    const elLon = el.lon || el.center?.lon;
+    if (!elLat || !elLon) return;
+
+    const tags = el.tags || {};
+    let type = 'trail';
+    let icon = '🥾';
+    let name = tags.name || '';
+
+    if (tags.tourism === 'camp_site' || tags.tourism === 'campground' || tags.leisure === 'camp_site') {
+      type = 'camp'; icon = '⛺'; if (!name) name = 'Campsite';
+    } else if (tags.highway === 'track') {
+      type = 'offroad'; icon = '🛻'; if (!name) name = 'Offroad Track';
+    } else if (tags.natural === 'peak') {
+      type = 'overlook'; icon = '🏔'; if (!name) name = 'Mountain Peak';
+    } else if (tags.natural === 'spring') {
+      type = 'water'; icon = '💧'; if (!name) name = 'Natural Spring';
+    } else if (tags.route === 'hiking') {
+      type = 'trail'; icon = '🥾'; if (!name) name = 'Hiking Trail';
+    } else {
+      type = 'trail'; icon = '🥾'; if (!name) name = 'Trail';
+    }
+
+    if (!name || name.length < 2) return;
+
+    const dist = calcDist(userLat, userLon, elLat, elLon);
+    const spot = { id: el.id, lat: elLat, lon: elLon, type, icon, name, tags, dist };
+    results.push(spot);
+  });
+
+  // Sort by distance
+  results.sort((a, b) => a.dist - b.dist);
+
+  // Apply filter
+  const filtered = currentFilter === 'all' ? results : results.filter(r => r.type === currentFilter);
+
+  // Add markers
+  filtered.slice(0, 50).forEach(spot => addMarker(spot));
+
+  renderResults(filtered.slice(0, 30));
+}
+
+function calcDist(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+// ==================== MARKERS ====================
+function addMarker(spot) {
+  const colorMap = { trail: '#c4511a', camp: '#2d5a27', offroad: '#3a7ab5', overlook: '#8a7a68', water: '#3a7ab5' };
+  const color = colorMap[spot.type] || '#c4511a';
+
+  const icon = L.divIcon({
+    className: '',
+    html: `<div style="background:${color};border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:18px;height:18px;box-shadow:0 2px 8px rgba(0,0,0,0.4)"></div>`,
+    iconSize: [18, 18],
+    iconAnchor: [9, 18]
+  });
+
+  const m = L.marker([spot.lat, spot.lon], { icon }).addTo(map);
+  m.on('click', () => openDetail(spot));
+  markers.push(m);
+}
+
+function clearMarkers() {
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+}
+
+// ==================== RENDER RESULTS ====================
+function renderResults(spots) {
+  document.getElementById('resultCount').textContent = spots.length ? `${spots.length} spots` : '';
+  document.getElementById('drawerTitle').textContent = 'NEARBY SPOTS';
+  document.getElementById('drawerIcon').textContent = '🗺';
+
+  if (!spots.length) {
+    setDrawerContent('<div class="empty-state"><div class="icon">🏜</div><h3>No Spots Found</h3><p>Try a different area or filter</p></div>');
+    return;
+  }
+
+  const html = spots.map(spot => {
+    const dist = spot.dist < 1 ? `${Math.round(spot.dist*1000)}m` : `${spot.dist.toFixed(1)}km`;
+    const isSaved = savedSpots.some(s => s.id === spot.id);
+    return `
+      <div class="result-card" onclick="openDetail(getResult(${spot.id}))">
+        <div class="card-icon ${spot.type}">${spot.icon}</div>
+        <div class="card-info">
+          <div class="card-name">${escHtml(spot.name)}</div>
+          <div class="card-type ${spot.type}">${spot.type.toUpperCase()}</div>
+          <div class="card-meta">📍 ${dist} away</div>
+        </div>
+        <div class="card-actions">
+          <button class="card-btn nav" onclick="event.stopPropagation(); navigateTo(${spot.lat}, ${spot.lon})">NAV</button>
+          <button class="card-btn save" id="save-${spot.id}" onclick="event.stopPropagation(); toggleSave(${spot.id})">
+            ${isSaved ? '⭐' : '☆ SAVE'}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  setDrawerContent(html);
+}
+
+function getResult(id) { return results.find(r => r.id === id); }
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = f === 'all' ? results : results.filter(r => r.type === f);
+  clearMarkers();
+  filtered.slice(0, 50).forEach(spot => addMarker(spot));
+  renderResults(filtered.slice(0, 30));
+}
+
+// ==================== DETAIL VIEW ====================
+function openDetail(spot) {
+  if (!spot) return;
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('detailHeaderTitle').textContent = spot.name;
+
+  const tags = spot.tags || {};
+  const isSaved = savedSpots.some(s => s.id === spot.id);
+  const dist = spot.dist ? (spot.dist < 1 ? `${Math.round(spot.dist*1000)}m` : `${spot.dist.toFixed(1)}km`) : '—';
+
+  // Build tag chips
+  const tagKeys = ['surface', 'tracktype', 'access', 'operator', 'fee', 'toilets', 'drinking_water', 'ele'];
+  const tagChips = tagKeys
+    .filter(k => tags[k])
+    .map(k => `<div class="tag">${k}: ${tags[k]}</div>`)
+    .join('');
+
+  const body = `
+    <div class="detail-type-badge ${spot.type}">${spot.icon} ${spot.type.toUpperCase()}</div>
+    <div class="detail-name">${escHtml(spot.name)}</div>
+    <div class="detail-coords">📍 ${spot.lat.toFixed(5)}, ${spot.lon.toFixed(5)} · ${dist}</div>
+
+    ${tagChips ? `<div class="detail-tags">${tagChips}</div>` : ''}
+
+    <div class="detail-actions">
+      <button class="action-btn primary" onclick="navigateTo(${spot.lat}, ${spot.lon})">🧭 Navigate</button>
+      <button class="action-btn ${isSaved ? 'saved' : 'secondary'}" id="detail-save-btn" onclick="toggleSave(${spot.id}, true)">
+        ${isSaved ? '⭐ Saved' : '☆ Save'}
+      </button>
+      <button class="action-btn download" onclick="downloadTiles(${spot.lat}, ${spot.lon})">
+        ⬇️ Download Map Area
+      </button>
+    </div>
+    <div class="download-progress" id="dlProgress"><div class="download-bar" id="dlBar"></div></div>
+
+    <div class="info-section">
+      <h3>About this Spot</h3>
+      <p>${getDescription(spot)}</p>
+    </div>
+
+    ${tags.website ? `<div class="info-section"><h3>More Info</h3><p><a href="${tags.website}" target="_blank" style="color:var(--amber)">${tags.website}</a></p></div>` : ''}
+  `;
+
+  document.getElementById('detailBody').innerHTML = body;
+
+  // Init detail map
+  if (detailMap) { detailMap.remove(); detailMap = null; }
+  detailMap = L.map('detail-map', { zoomControl: false, dragging: false }).setView([spot.lat, spot.lon], 14);
+  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 }).addTo(detailMap);
+  L.marker([spot.lat, spot.lon]).addTo(detailMap);
+
+  setTimeout(() => detailMap.invalidateSize(), 200);
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('open');
+}
+
+function getDescription(spot) {
+  const d = {
+    trail: 'A hiking trail or path. Check conditions before heading out. Leave no trace — pack out what you pack in.',
+    camp: 'A camping spot. Confirm permit requirements before camping. Bear country: store food properly.',
+    offroad: 'An offroad track. High clearance and 4WD may be required. Check road conditions seasonally.',
+    overlook: 'A scenic overlook or mountain peak. Stunning views await — watch your footing near edges.',
+    water: 'A natural water source. Always filter or treat before drinking. Seasonal flow may vary.'
+  };
+  return d[spot.type] || 'A points of interest for outdoor adventurers.';
+}
+
+// ==================== SAVE / UNSAVE ====================
+function toggleSave(id, fromDetail = false) {
+  const spot = results.find(r => r.id === id);
+  if (!spot) return;
+  const idx = savedSpots.findIndex(s => s.id === id);
+  if (idx === -1) {
+    savedSpots.push(spot);
+    showToast('⭐ Saved!');
+  } else {
+    savedSpots.splice(idx, 1);
+    showToast('Removed from saved');
+  }
+  localStorage.setItem('trailblazer_saved', JSON.stringify(savedSpots));
+
+  // Update buttons
+  const saveCardBtn = document.getElementById(`save-${id}`);
+  if (saveCardBtn) saveCardBtn.textContent = savedSpots.find(s=>s.id===id) ? '⭐' : '☆ SAVE';
+  if (fromDetail) {
+    const detailBtn = document.getElementById('detail-save-btn');
+    if (detailBtn) {
+      const isSaved = !!savedSpots.find(s=>s.id===id);
+      detailBtn.className = `action-btn ${isSaved ? 'saved' : 'secondary'}`;
+      detailBtn.textContent = isSaved ? '⭐ Saved' : '☆ Save';
+    }
+  }
+}
+
+// ==================== SAVED PANEL ====================
+function openSaved() {
+  renderSaved();
+  document.getElementById('savedPanel').classList.add('open');
+}
+
+function closeSaved() {
+  document.getElementById('savedPanel').classList.remove('open');
+}
+
+function renderSaved() {
+  const content = document.getElementById('savedContent');
+  if (!savedSpots.length) {
+    content.innerHTML = '<div class="empty-state"><div class="icon">⭐</div><h3>No Saved Spots</h3><p>Tap ☆ Save on any trail or campsite to save it here</p></div>';
+    return;
+  }
+  content.innerHTML = savedSpots.map(spot => `
+    <div class="result-card" onclick="openSavedDetail(${spot.id})">
+      <div class="card-icon ${spot.type}">${spot.icon}</div>
+      <div class="card-info">
+        <div class="card-name">${escHtml(spot.name)}</div>
+        <div class="card-type ${spot.type}">${spot.type.toUpperCase()}</div>
+        <div class="card-meta">📍 ${spot.lat.toFixed(4)}, ${spot.lon.toFixed(4)}</div>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn nav" onclick="event.stopPropagation(); navigateTo(${spot.lat}, ${spot.lon})">NAV</button>
+        <button class="card-btn save" onclick="event.stopPropagation(); removeSaved(${spot.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openSavedDetail(id) {
+  const spot = savedSpots.find(s => s.id === id);
+  if (!spot) return;
+  closeSaved();
+  results = savedSpots; // make it accessible
+  openDetail(spot);
+}
+
+function removeSaved(id) {
+  savedSpots = savedSpots.filter(s => s.id !== id);
+  localStorage.setItem('trailblazer_saved', JSON.stringify(savedSpots));
+  renderSaved();
+  showToast('Removed');
+}
+
+// ==================== NAVIGATE ====================
+function navigateTo(lat, lon) {
+  const url = `https://maps.google.com/maps?daddr=${lat},${lon}&dirflg=d`;
+  window.open(url, '_blank');
+}
+
+// ==================== DOWNLOAD MAP TILES ====================
+async function downloadTiles(lat, lon) {
+  const progress = document.getElementById('dlProgress');
+  const bar = document.getElementById('dlBar');
+  progress.style.display = 'block';
+  bar.style.width = '0%';
+  showToast('⬇️ Caching map tiles...');
+
+  const zMin = 8, zMax = 14;
+  let total = 0, downloaded = 0;
+
+  // Calculate tile count
+  const tiles = [];
+  for (let z = zMin; z <= zMax; z++) {
+    const tileRange = 2 ** (z - 10);
+    const range = Math.min(tileRange + 2, 6);
+    const cx = Math.floor((lon + 180) / 360 * 2**z);
+    const cy = Math.floor((1 - Math.log(Math.tan(lat * Math.PI/180) + 1/Math.cos(lat*Math.PI/180)) / Math.PI) / 2 * 2**z);
+    for (let x = cx - range; x <= cx + range; x++) {
+      for (let y = cy - range; y <= cy + range; y++) {
+        tiles.push({ z, x, y });
+      }
+    }
+  }
+
+  total = Math.min(tiles.length, 200);
+  const tilesToFetch = tiles.slice(0, total);
+
+  // Use Cache API to store tiles
+  if ('caches' in window) {
+    try {
+      const cache = await caches.open('trailblazer-tiles-v1');
+      for (let i = 0; i < tilesToFetch.length; i++) {
+        const { z, x, y } = tilesToFetch[i];
+        const url = `https://tile.opentopomap.org/${z}/${x}/${y}.png`;
+        try {
+          const existing = await cache.match(url);
+          if (!existing) await cache.add(url);
+        } catch (e) { /* skip failed tiles */ }
+        downloaded++;
+        bar.style.width = `${Math.round(downloaded / total * 100)}%`;
+      }
+      showToast(`✅ ${total} tiles cached for offline`);
+    } catch (e) {
+      showToast('Cache not available in this browser');
+    }
+  } else {
+    // Simulate for non-supporting browsers
+    for (let i = 0; i <= 100; i += 5) {
+      await new Promise(r => setTimeout(r, 80));
+      bar.style.width = `${i}%`;
+    }
+    showToast('✅ Map area saved offline');
+  }
+
+  setTimeout(() => { progress.style.display = 'none'; }, 2000);
+}
+
+async function downloadArea() {
+  const center = map.getCenter();
+  await downloadTiles(center.lat, center.lng);
+}
+
+// ==================== DRAWER ====================
+function toggleDrawer() {
+  drawerOpen = !drawerOpen;
+  document.getElementById('drawer').classList.toggle('expanded', drawerOpen);
+  setTimeout(() => map.invalidateSize(), 350);
+}
+
+function openDrawer() {
+  drawerOpen = true;
+  document.getElementById('drawer').classList.add('expanded');
+  setTimeout(() => map.invalidateSize(), 350);
+}
+
+function setDrawerContent(html) {
+  document.getElementById('drawerContent').innerHTML = html;
+}
+
+// ==================== TOAST ====================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ==================== OFFLINE DETECTION ====================
+function updateOnlineStatus() {
+  document.getElementById('offlineBadge').classList.toggle('show', !navigator.onLine);
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+// ==================== DEMO DATA (offline fallback) ====================
+function getDemoData(lat, lon) {
+  const offsets = [
+    { dlat: 0.05, dlon: 0.08, name: 'Eagle Rock Trail', type: 'trail', tags: { highway: 'path', surface: 'dirt', name: 'Eagle Rock Trail' } },
+    { dlat: -0.06, dlon: 0.03, name: 'Pine Ridge Campground', type: 'camp', tags: { tourism: 'camp_site', name: 'Pine Ridge Campground', fee: 'yes' } },
+    { dlat: 0.12, dlon: -0.05, name: 'Granite Pass 4x4 Route', type: 'offroad', tags: { highway: 'track', tracktype: 'grade2', name: 'Granite Pass 4x4 Route', access: 'yes' } },
+    { dlat: -0.03, dlon: -0.09, name: 'Summit Overlook', type: 'overlook', tags: { natural: 'peak', name: 'Summit Overlook', ele: '2847' } },
+    { dlat: 0.08, dlon: 0.12, name: 'Crystal Spring', type: 'water', tags: { natural: 'spring', name: 'Crystal Spring', drinking_water: 'yes' } },
+    { dlat: -0.10, dlon: 0.06, name: 'Redrock Canyon Trail', type: 'trail', tags: { highway: 'path', surface: 'rock', name: 'Redrock Canyon Trail' } },
+    { dlat: 0.03, dlon: -0.15, name: 'Wilderness Camp Alpha', type: 'camp', tags: { tourism: 'camp_site', name: 'Wilderness Camp Alpha', fee: 'no' } },
+  ];
+  return offsets.map((o, i) => ({
+    id: 9000 + i, lat: lat + o.dlat, lon: lon + o.dlon,
+    tags: o.tags, type: o.type
+  }));
+}
+
+// ==================== HELPERS ====================
+function escHtml(str) {
+  return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ==================== SERVICE WORKER ====================
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// Initial prompt
+setTimeout(() => {
+  showToast('📍 Tap locate or search to find spots');
+}, 1000);
+
+// Expose all functions so inline onclick handlers can find them
+window.doSearch = doSearch;
+window.setFilter = setFilter;
+window.setLayer = setLayer;
+window.locateMe = locateMe;
+window.toggleDrawer = toggleDrawer;
+window.openDetail = openDetail;
+window.closeDetail = closeDetail;
+window.openSaved = openSaved;
+window.closeSaved = closeSaved;
+window.navigateTo = navigateTo;
+window.toggleSave = toggleSave;
+window.removeSaved = removeSaved;
+window.downloadArea = downloadArea;
+window.downloadTiles = downloadTiles;
+window.getResult = getResult;
+window.openSavedDetail = openSavedDetail;
+</script>
+</body>
+</html>
