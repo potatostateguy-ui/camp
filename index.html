@@ -204,6 +204,34 @@
 
   .tab:active { transform: scale(0.94); }
 
+  /* SUB-FILTER ROW */
+  .sub-filter-row {
+    background: rgba(0,0,0,0.25);
+    padding: 6px 16px 8px;
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+  }
+
+  .sub-tab {
+    flex-shrink: 0;
+    padding: 4px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--stone);
+    background: transparent;
+    color: var(--dust);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .sub-tab.active { background: var(--amber); border-color: var(--amber); color: var(--bark); }
+  .sub-tab:active { transform: scale(0.94); }
+
   /* MAIN CONTENT */
   .main {
     flex: 1;
@@ -253,7 +281,7 @@
 
   .locate-btn:active { transform: scale(0.92); }
 
-  /* RESULTS DRAWER */
+  /* RESULTS DRAWER — freely draggable */
   .drawer {
     position: absolute;
     bottom: 0;
@@ -262,17 +290,19 @@
     background: var(--bark);
     border-radius: 18px 18px 0 0;
     border-top: 2px solid var(--rust);
-    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 600;
-    max-height: 75vh;
     display: flex;
     flex-direction: column;
-    transform: translateY(calc(100% - 64px));
     box-shadow: 0 -8px 40px rgba(0,0,0,0.6);
+    height: 64px;
+    min-height: 64px;
+    max-height: 88vh;
+    transition: height 0.01s;
+    overflow: hidden;
   }
 
-  .drawer.expanded {
-    transform: translateY(0);
+  .drawer.animating {
+    transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .drawer-handle {
@@ -280,9 +310,12 @@
     padding: 12px 16px 8px;
     display: flex;
     align-items: center;
-    cursor: pointer;
+    cursor: grab;
     user-select: none;
+    touch-action: none;
   }
+
+  .drawer-handle:active { cursor: grabbing; }
 
   .handle-bar {
     width: 40px;
@@ -494,66 +527,85 @@
     transform: translateX(-50%) translateY(0);
   }
 
-  /* DETAIL PANEL */
+  /* DETAIL PANEL — draggable bottom sheet */
   .detail-panel {
-    position: fixed;
-    top: 0;
+    position: absolute;
+    bottom: 0;
     left: 0;
     right: 0;
-    bottom: 0;
-    background: var(--dirt);
-    z-index: 2000;
-    transform: translateX(100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--bark);
+    border-radius: 18px 18px 0 0;
+    border-top: 2px solid var(--amber);
+    z-index: 1500;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 -8px 40px rgba(0,0,0,0.7);
+    height: 0;
+    min-height: 0;
+    max-height: 92vh;
     overflow: hidden;
+    transition: height 0.01s;
   }
 
-  .detail-panel.open { transform: translateX(0); }
+  .detail-panel.animating {
+    transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .detail-drag-handle {
+    flex-shrink: 0;
+    padding: 10px 16px 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .detail-drag-handle:active { cursor: grabbing; }
 
   .detail-header {
-    background: var(--bark);
-    padding: 14px 16px;
+    background: transparent;
+    padding: 6px 16px 10px;
     display: flex;
     align-items: center;
     gap: 12px;
-    border-bottom: 2px solid var(--rust);
     flex-shrink: 0;
   }
 
   .back-btn {
-    background: none;
-    border: none;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--stone);
+    border-radius: 8px;
     color: var(--cream);
-    font-size: 22px;
+    font-size: 18px;
     cursor: pointer;
-    padding: 4px;
+    padding: 4px 10px;
+    line-height: 1;
   }
 
   .detail-title {
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 22px;
+    font-size: 20px;
     letter-spacing: 1.5px;
     flex: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    color: var(--gold);
   }
 
   .detail-content {
     flex: 1;
     overflow-y: auto;
-    padding: 20px 16px;
+    padding: 0 16px 24px;
     -webkit-overflow-scrolling: touch;
   }
 
   #detail-map {
-    height: 200px;
+    height: 160px;
     border-radius: 10px;
     overflow: hidden;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     border: 1px solid var(--stone);
+    flex-shrink: 0;
   }
 
   .detail-type-badge {
@@ -700,7 +752,76 @@
     height: 20px;
   }
 
-  /* MAP LAYER TOGGLE */
+  /* SEARCH THIS AREA BUTTON */
+  .search-area-btn {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 500;
+    background: var(--bark);
+    border: 1.5px solid var(--rust);
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--cream);
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: all 0.2s;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .search-area-btn.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .search-area-btn:active { background: var(--rust); transform: translateX(-50%) scale(0.96); }
+
+  /* INFO PILLS in detail view */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .info-pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .info-pill-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--dust);
+    margin-bottom: 3px;
+  }
+
+  .info-pill-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cream);
+  }
+
+  .info-pill-value.green { color: #5a9f52; }
+  .info-pill-value.red { color: #e05555; }
+  .info-pill-value.amber { color: var(--amber); }
+
+  .info-pill.full-width { grid-column: 1 / -1; }
   .layer-toggle {
     position: absolute;
     top: 10px;
@@ -764,13 +885,24 @@
   <button class="tab" onclick="setFilter('trail', this)">🥾 Trails</button>
   <button class="tab" onclick="setFilter('offroad', this)">🛻 Offroad</button>
   <button class="tab" onclick="setFilter('camp', this)">⛺ Camping</button>
+  <button class="tab" onclick="setFilter('shooting', this)">🎯 Shooting</button>
   <button class="tab" onclick="setFilter('water', this)">💧 Water</button>
   <button class="tab" onclick="setFilter('overlook', this)">🏔 Overlooks</button>
+</div>
+
+<!-- Sub-filter row: shown when camp or shooting is active -->
+<div class="sub-filter-row" id="subFilterRow" style="display:none">
+  <button class="sub-tab active" onclick="setFeeFilter('all', this)">All</button>
+  <button class="sub-tab" onclick="setFeeFilter('free', this)">🆓 Free</button>
+  <button class="sub-tab" onclick="setFeeFilter('paid', this)">💰 Paid</button>
 </div>
 
 <!-- MAIN -->
 <div class="main" id="mainView">
     <div id="map"></div>
+
+    <!-- Search This Area -->
+    <button class="search-area-btn" id="searchAreaBtn" onclick="searchThisArea()">🔍 Search This Area</button>
 
     <!-- Layer Toggle -->
     <div class="layer-toggle">
@@ -786,7 +918,7 @@
 
     <!-- Results Drawer -->
     <div class="drawer" id="drawer">
-      <div class="drawer-handle" onclick="toggleDrawer()">
+      <div class="drawer-handle" id="drawerHandle">
         <div style="width:100%">
           <span class="handle-bar"></span>
           <div class="drawer-title">
@@ -806,16 +938,17 @@
     </div>
 </div>
 
-<!-- DETAIL PANEL -->
+<!-- DETAIL PANEL (bottom sheet) -->
 <div class="detail-panel" id="detailPanel">
+  <div class="detail-drag-handle" id="detailHandle">
+    <span class="handle-bar"></span>
+  </div>
   <div class="detail-header">
-    <button class="back-btn" onclick="closeDetail()">←</button>
+    <button class="back-btn" onclick="closeDetail()">✕</button>
     <div class="detail-title" id="detailHeaderTitle">Spot Details</div>
   </div>
-  <div class="detail-content">
-    <div id="detail-map"></div>
-    <div id="detailBody"></div>
-  </div>
+  <div id="detail-map"></div>
+  <div class="detail-content" id="detailBody"></div>
 </div>
 
 <!-- SAVED PANEL -->
@@ -986,10 +1119,14 @@ async function fetchNearby(lat, lon) {
       node["natural"="peak"](around:${radius},${lat},${lon});
       node["natural"="spring"](around:${radius},${lat},${lon});
       way["leisure"="nature_reserve"](around:${radius},${lat},${lon});
-      node["amenity"="parking"]["access"="yes"](around:${radius},${lat},${lon});
       way["highway"="track"](around:${radius},${lat},${lon});
+      node["sport"="shooting"](around:${radius},${lat},${lon});
+      way["sport"="shooting"](around:${radius},${lat},${lon});
+      node["leisure"="shooting_range"](around:${radius},${lat},${lon});
+      way["leisure"="shooting_range"](around:${radius},${lat},${lon});
+      node["amenity"="shooting_range"](around:${radius},${lat},${lon});
     );
-    out center 60;
+    out center 80;
   `;
 
   try {
@@ -1028,6 +1165,8 @@ function processResults(elements, userLat, userLon) {
 
     if (tags.tourism === 'camp_site' || tags.tourism === 'campground' || tags.leisure === 'camp_site') {
       type = 'camp'; icon = '⛺'; if (!name) name = 'Campsite';
+    } else if (tags.sport === 'shooting' || tags.leisure === 'shooting_range' || tags.amenity === 'shooting_range') {
+      type = 'shooting'; icon = '🎯'; if (!name) name = 'Shooting Range';
     } else if (tags.highway === 'track') {
       type = 'offroad'; icon = '🛻'; if (!name) name = 'Offroad Track';
     } else if (tags.natural === 'peak') {
@@ -1050,13 +1189,8 @@ function processResults(elements, userLat, userLon) {
   // Sort by distance
   results.sort((a, b) => a.dist - b.dist);
 
-  // Apply filter
-  const filtered = currentFilter === 'all' ? results : results.filter(r => r.type === currentFilter);
-
-  // Add markers
-  filtered.slice(0, 50).forEach(spot => addMarker(spot));
-
-  renderResults(filtered.slice(0, 30));
+  // Apply current filters
+  applyFilters();
 }
 
 function calcDist(lat1, lon1, lat2, lon2) {
@@ -1069,7 +1203,7 @@ function calcDist(lat1, lon1, lat2, lon2) {
 
 // ==================== MARKERS ====================
 function addMarker(spot) {
-  const colorMap = { trail: '#c4511a', camp: '#2d5a27', offroad: '#3a7ab5', overlook: '#8a7a68', water: '#3a7ab5' };
+  const colorMap = { trail: '#c4511a', camp: '#2d5a27', offroad: '#3a7ab5', overlook: '#8a7a68', water: '#3a7ab5', shooting: '#8b2252' };
   const color = colorMap[spot.type] || '#c4511a';
 
   const icon = L.divIcon({
@@ -1126,39 +1260,117 @@ function renderResults(spots) {
 
 function getResult(id) { return results.find(r => r.id === id); }
 
-function setFilter(f, btn) {
-  currentFilter = f;
-  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const filtered = f === 'all' ? results : results.filter(r => r.type === f);
+let currentFeeFilter = 'all'; // 'all' | 'free' | 'paid'
+
+function isFree(spot) {
+  const fee = (spot.tags?.fee || '').toLowerCase();
+  return fee === 'no' || fee === 'none' || fee === 'free' || fee === '';
+}
+function isPaid(spot) {
+  const fee = (spot.tags?.fee || '').toLowerCase();
+  return fee === 'yes' || fee === 'paid';
+}
+
+function applyFilters() {
+  let filtered = currentFilter === 'all' ? results : results.filter(r => r.type === currentFilter);
+
+  // Apply fee sub-filter only when relevant type is active
+  if (currentFeeFilter !== 'all' && (currentFilter === 'camp' || currentFilter === 'shooting')) {
+    filtered = filtered.filter(s => currentFeeFilter === 'free' ? isFree(s) : isPaid(s));
+  }
+
   clearMarkers();
   filtered.slice(0, 50).forEach(spot => addMarker(spot));
   renderResults(filtered.slice(0, 30));
 }
 
+function setFilter(f, btn) {
+  currentFilter = f;
+  currentFeeFilter = 'all';
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Show/hide sub-filter row
+  const subRow = document.getElementById('subFilterRow');
+  if (f === 'camp' || f === 'shooting') {
+    subRow.style.display = 'flex';
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    subRow.querySelector('.sub-tab').classList.add('active');
+  } else {
+    subRow.style.display = 'none';
+  }
+
+  applyFilters();
+}
+
+function setFeeFilter(fee, btn) {
+  currentFeeFilter = fee;
+  document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+// ==================== DETAIL PANEL DRAG ====================
+const detailPanel = document.getElementById('detailPanel');
+const detailHandle = document.getElementById('detailHandle');
+const DETAIL_PEEK = Math.round(window.innerHeight * 0.48);
+const DETAIL_FULL = Math.round(window.innerHeight * 0.88);
+let detailDragging = false, detailDragStartY = 0, detailDragStartH = 0;
+
+function snapDetail(targetH, animate = true) {
+  if (animate) {
+    detailPanel.classList.add('animating');
+    setTimeout(() => detailPanel.classList.remove('animating'), 320);
+  }
+  detailPanel.style.height = targetH + 'px';
+  setTimeout(() => { if (detailMap) detailMap.invalidateSize(); }, 340);
+}
+
+detailHandle.addEventListener('pointerdown', e => {
+  detailDragging = true;
+  detailDragStartY = e.clientY;
+  detailDragStartH = detailPanel.offsetHeight;
+  detailHandle.setPointerCapture(e.pointerId);
+  detailPanel.classList.remove('animating');
+  e.preventDefault();
+});
+detailHandle.addEventListener('pointermove', e => {
+  if (!detailDragging) return;
+  const delta = detailDragStartY - e.clientY;
+  const newH = Math.min(DETAIL_FULL, Math.max(80, detailDragStartH + delta));
+  detailPanel.style.height = newH + 'px';
+});
+detailHandle.addEventListener('pointerup', e => {
+  if (!detailDragging) return;
+  detailDragging = false;
+  const h = detailPanel.offsetHeight;
+  const delta = detailDragStartY - e.clientY;
+  if (Math.abs(delta) < 8) {
+    snapDetail(h < (DETAIL_PEEK + DETAIL_FULL) / 2 ? DETAIL_FULL : DETAIL_PEEK);
+  } else if (h < DETAIL_PEEK * 0.45) {
+    closeDetail();
+  } else if (h < (DETAIL_PEEK + DETAIL_FULL) / 2) {
+    snapDetail(DETAIL_PEEK);
+  } else {
+    snapDetail(DETAIL_FULL);
+  }
+});
+
 // ==================== DETAIL VIEW ====================
 function openDetail(spot) {
   if (!spot) return;
-  document.getElementById('detailPanel').classList.add('open');
   document.getElementById('detailHeaderTitle').textContent = spot.name;
 
   const tags = spot.tags || {};
   const isSaved = savedSpots.some(s => s.id === spot.id);
   const dist = spot.dist ? (spot.dist < 1 ? `${Math.round(spot.dist*1000)}m` : `${spot.dist.toFixed(1)}km`) : '—';
 
-  // Build tag chips
-  const tagKeys = ['surface', 'tracktype', 'access', 'operator', 'fee', 'toilets', 'drinking_water', 'ele'];
-  const tagChips = tagKeys
-    .filter(k => tags[k])
-    .map(k => `<div class="tag">${k}: ${tags[k]}</div>`)
-    .join('');
-
   const body = `
     <div class="detail-type-badge ${spot.type}">${spot.icon} ${spot.type.toUpperCase()}</div>
     <div class="detail-name">${escHtml(spot.name)}</div>
     <div class="detail-coords">📍 ${spot.lat.toFixed(5)}, ${spot.lon.toFixed(5)} · ${dist}</div>
 
-    ${tagChips ? `<div class="detail-tags">${tagChips}</div>` : ''}
+    ${buildInfoGrid(spot)}
 
     <div class="detail-actions">
       <button class="action-btn primary" onclick="navigateTo(${spot.lat}, ${spot.lon})">🧭 Navigate</button>
@@ -1171,38 +1383,154 @@ function openDetail(spot) {
     </div>
     <div class="download-progress" id="dlProgress"><div class="download-bar" id="dlBar"></div></div>
 
-    <div class="info-section">
-      <h3>About this Spot</h3>
-      <p>${getDescription(spot)}</p>
-    </div>
+    ${buildNotes(spot)}
 
     ${tags.website ? `<div class="info-section"><h3>More Info</h3><p><a href="${tags.website}" target="_blank" style="color:var(--amber)">${tags.website}</a></p></div>` : ''}
   `;
 
   document.getElementById('detailBody').innerHTML = body;
 
-  // Init detail map
   if (detailMap) { detailMap.remove(); detailMap = null; }
-  detailMap = L.map('detail-map', { zoomControl: false, dragging: false }).setView([spot.lat, spot.lon], 14);
-  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 }).addTo(detailMap);
+  detailMap = L.map('detail-map', { zoomControl: false, dragging: true }).setView([spot.lat, spot.lon], 14);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, crossOrigin: '' }).addTo(detailMap);
   L.marker([spot.lat, spot.lon]).addTo(detailMap);
+  snapDetail(DETAIL_PEEK);
+  setTimeout(() => { if (detailMap) detailMap.invalidateSize(); }, 360);
+}
 
-  setTimeout(() => detailMap.invalidateSize(), 200);
+function buildInfoGrid(spot) {
+  const tags = spot.tags || {};
+  const pills = [];
+
+  // --- STATUS / OPEN-CLOSED ---
+  const access = (tags.access || '').toLowerCase();
+  const opening = (tags.opening_hours || '').toLowerCase();
+  if (access === 'no' || access === 'private' || access === 'permit') {
+    pills.push({ label: 'Access', value: access === 'permit' ? '🎫 Permit Required' : '🚫 ' + access, cls: 'red' });
+  } else if (access === 'yes' || access === 'permissive' || access === 'public') {
+    pills.push({ label: 'Access', value: '✅ Open to Public', cls: 'green' });
+  } else if (opening) {
+    pills.push({ label: 'Hours', value: tags.opening_hours, cls: '' });
+  } else {
+    pills.push({ label: 'Access', value: '✅ Open', cls: 'green' });
+  }
+
+  // --- FEE ---
+  const fee = (tags.fee || '').toLowerCase();
+  if (fee === 'yes') {
+    pills.push({ label: 'Fee', value: `💰 Paid${tags['fee:amount'] ? ' · ' + tags['fee:amount'] : ''}`, cls: 'amber' });
+  } else if (fee === 'no') {
+    pills.push({ label: 'Fee', value: '🆓 Free', cls: 'green' });
+  } else if (spot.type === 'camp') {
+    pills.push({ label: 'Fee', value: '❓ Unknown', cls: '' });
+  }
+
+  // --- CAMPSITE TYPE ---
+  if (spot.type === 'camp') {
+    const backpacking = tags.backcountry === 'yes' || tags.backpacking === 'yes';
+    const group = tags.group_only === 'yes';
+    const reservations = (tags.reservation || tags.reservations || '').toLowerCase();
+    const campType = backpacking ? '🏕 Primitive / Backcountry'
+      : group ? '👥 Group Site'
+      : tags.tourism === 'campground' ? '🚗 Drive-in Campground'
+      : '⛺ Walk-in Campsite';
+    pills.push({ label: 'Type', value: campType, cls: '' });
+    if (reservations === 'required') {
+      pills.push({ label: 'Reservations', value: '📋 Required', cls: 'amber' });
+    } else if (reservations === 'yes') {
+      pills.push({ label: 'Reservations', value: '📋 Available', cls: '' });
+    } else if (reservations === 'no') {
+      pills.push({ label: 'Reservations', value: '🎲 First-come', cls: 'green' });
+    }
+  }
+
+  // --- SHOOTING RANGE DETAILS ---
+  if (spot.type === 'shooting') {
+    if (tags.shooting) pills.push({ label: 'Disciplines', value: '🎯 ' + tags.shooting, cls: '' });
+    if (tags.lanes) pills.push({ label: 'Lanes', value: tags.lanes, cls: '' });
+    if (tags.distance) pills.push({ label: 'Max Distance', value: '📏 ' + tags.distance, cls: '' });
+    const indoor = tags.indoor === 'yes' ? '🏠 Indoor' : tags.indoor === 'no' ? '🌿 Outdoor' : null;
+    if (indoor) pills.push({ label: 'Setting', value: indoor, cls: '' });
+    if (tags.supervised === 'yes') pills.push({ label: 'Supervised', value: '👤 Yes', cls: 'green' });
+    if (tags.membership === 'yes' || tags.membership === 'required') pills.push({ label: 'Membership', value: '🪪 Required', cls: 'amber' });
+    else if (tags.membership === 'no') pills.push({ label: 'Membership', value: '✅ Walk-in OK', cls: 'green' });
+  }
+
+  // --- TRAIL DETAILS ---
+  if (spot.type === 'trail' || spot.type === 'offroad') {
+    if (tags.surface) pills.push({ label: 'Surface', value: '🪨 ' + tags.surface, cls: '' });
+    if (tags.tracktype) {
+      const gradeMap = { grade1: 'Solid Road', grade2: 'Mostly Solid', grade3: 'Mixed', grade4: 'Soft/Rough', grade5: 'Very Rough' };
+      pills.push({ label: 'Track Grade', value: gradeMap[tags.tracktype] || tags.tracktype, cls: '' });
+    }
+    if (tags.sac_scale) {
+      const sacMap = { hiking: '🟢 Easy Hiking', mountain_hiking: '🟡 Mountain', demanding_mountain_hiking: '🟠 Demanding', alpine_hiking: '🔴 Alpine' };
+      pills.push({ label: 'Difficulty', value: sacMap[tags.sac_scale] || tags.sac_scale, cls: '' });
+    }
+    if (tags['4wd_only'] === 'yes') pills.push({ label: '4WD', value: '🛻 Required', cls: 'amber' });
+    if (tags.length) pills.push({ label: 'Length', value: '📏 ' + tags.length, cls: '' });
+  }
+
+  // --- ELEVATION ---
+  if (tags.ele) {
+    const ft = Math.round(parseFloat(tags.ele) * 3.28084);
+    pills.push({ label: 'Elevation', value: `⛰ ${ft.toLocaleString()} ft`, cls: '' });
+  }
+
+  // --- AMENITIES ---
+  if (tags.toilets === 'yes' || tags.toilets === 'pit_latrine') {
+    pills.push({ label: 'Toilets', value: tags.toilets === 'pit_latrine' ? '🚽 Pit Latrine' : '🚽 Yes', cls: 'green' });
+  } else if (tags.toilets === 'no') {
+    pills.push({ label: 'Toilets', value: '🚽 None', cls: 'red' });
+  }
+  if (tags.drinking_water === 'yes') {
+    pills.push({ label: 'Water', value: '💧 Available', cls: 'green' });
+  } else if (tags.drinking_water === 'no') {
+    pills.push({ label: 'Water', value: '💧 None — BYO', cls: 'amber' });
+  }
+  if (tags.shower === 'yes') pills.push({ label: 'Showers', value: '🚿 Yes', cls: 'green' });
+  if (tags.electricity === 'yes') pills.push({ label: 'Electric', value: '⚡ Hookups', cls: 'green' });
+  if (tags.fire === 'no' || tags.fire_allowed === 'no') pills.push({ label: 'Fires', value: '🔥 Not Allowed', cls: 'red' });
+  if (tags.dogs === 'yes' || tags.dogs === 'leashed') pills.push({ label: 'Dogs', value: tags.dogs === 'leashed' ? '🐕 Leashed OK' : '🐕 Welcome', cls: 'green' });
+  else if (tags.dogs === 'no') pills.push({ label: 'Dogs', value: '🐕 No Dogs', cls: 'red' });
+  if (tags.operator) pills.push({ label: 'Managed By', value: tags.operator, cls: '' });
+  if (tags.capacity) pills.push({ label: 'Capacity', value: `👥 ${tags.capacity} people`, cls: '' });
+  if (tags.maxstay) pills.push({ label: 'Max Stay', value: `⏱ ${tags.maxstay}`, cls: '' });
+
+  if (!pills.length) return '';
+
+  const pillsHtml = pills.map(p => `
+    <div class="info-pill">
+      <div class="info-pill-label">${p.label}</div>
+      <div class="info-pill-value ${p.cls}">${p.value}</div>
+    </div>
+  `).join('');
+
+  return `<div class="info-grid">${pillsHtml}</div>`;
+}
+
+function buildNotes(spot) {
+  const tags = spot.tags || {};
+  const lines = [];
+
+  if (spot.type === 'trail') lines.push('Leave no trace — pack out what you pack in.');
+  if (spot.type === 'camp') lines.push('Confirm permits before you go. In bear country, store food in a bear box or canister.');
+  if (spot.type === 'offroad') lines.push('High clearance may be required. Check road conditions seasonally — spring mud can be impassable.');
+  if (spot.type === 'overlook') lines.push('Watch your footing near edges. Weather can change quickly at elevation.');
+  if (spot.type === 'water') lines.push('Always filter or treat water before drinking. Seasonal flow may vary.');
+  if (spot.type === 'shooting') lines.push('Always follow range safety rules. Eye and ear protection required. Check if BYO ammo is allowed or if only range ammo is permitted.');
+  if (tags.note) lines.push(tags.note);
+  if (tags.description) lines.push(tags.description);
+
+  return `<div class="info-section"><h3>Notes</h3><p>${lines.join(' ')}</p></div>`;
 }
 
 function closeDetail() {
-  document.getElementById('detailPanel').classList.remove('open');
-}
-
-function getDescription(spot) {
-  const d = {
-    trail: 'A hiking trail or path. Check conditions before heading out. Leave no trace — pack out what you pack in.',
-    camp: 'A camping spot. Confirm permit requirements before camping. Bear country: store food properly.',
-    offroad: 'An offroad track. High clearance and 4WD may be required. Check road conditions seasonally.',
-    overlook: 'A scenic overlook or mountain peak. Stunning views await — watch your footing near edges.',
-    water: 'A natural water source. Always filter or treat before drinking. Seasonal flow may vary.'
-  };
-  return d[spot.type] || 'A points of interest for outdoor adventurers.';
+  snapDetail(0);
+  setTimeout(() => {
+    if (detailMap) { detailMap.remove(); detailMap = null; }
+    document.getElementById('detailBody').innerHTML = '';
+  }, 320);
 }
 
 // ==================== SAVE / UNSAVE ====================
@@ -1319,7 +1647,7 @@ async function downloadTiles(lat, lon) {
       const cache = await caches.open('trailblazer-tiles-v1');
       for (let i = 0; i < tilesToFetch.length; i++) {
         const { z, x, y } = tilesToFetch[i];
-        const url = `https://tile.opentopomap.org/${z}/${x}/${y}.png`;
+        const url = `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
         try {
           const existing = await cache.match(url);
           if (!existing) await cache.add(url);
@@ -1349,20 +1677,90 @@ async function downloadArea() {
 }
 
 // ==================== DRAWER ====================
+// ==================== DRAGGABLE DRAWER ====================
+const drawer = document.getElementById('drawer');
+const handle = document.getElementById('drawerHandle');
+const SNAP_CLOSED = 64;
+const SNAP_HALF = Math.round(window.innerHeight * 0.42);
+const SNAP_FULL = Math.round(window.innerHeight * 0.82);
+
+let dragging = false, dragStartY = 0, dragStartH = 0;
+
+function snapDrawer(targetH, animate = true) {
+  if (animate) {
+    drawer.classList.add('animating');
+    setTimeout(() => drawer.classList.remove('animating'), 320);
+  }
+  drawer.style.height = targetH + 'px';
+  drawerOpen = targetH > SNAP_CLOSED;
+  setTimeout(() => map.invalidateSize(), 340);
+}
+
+handle.addEventListener('pointerdown', e => {
+  dragging = true;
+  dragStartY = e.clientY;
+  dragStartH = drawer.offsetHeight;
+  handle.setPointerCapture(e.pointerId);
+  drawer.classList.remove('animating');
+  e.preventDefault();
+});
+
+handle.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const delta = dragStartY - e.clientY;
+  const newH = Math.min(SNAP_FULL, Math.max(SNAP_CLOSED, dragStartH + delta));
+  drawer.style.height = newH + 'px';
+});
+
+handle.addEventListener('pointerup', e => {
+  if (!dragging) return;
+  dragging = false;
+  const h = drawer.offsetHeight;
+  const delta = dragStartY - e.clientY;
+
+  // Snap to nearest: if tiny drag treat as tap-toggle
+  if (Math.abs(delta) < 8) {
+    snapDrawer(h <= SNAP_CLOSED + 10 ? SNAP_HALF : SNAP_CLOSED);
+  } else if (h < (SNAP_CLOSED + SNAP_HALF) / 2) {
+    snapDrawer(SNAP_CLOSED);
+  } else if (h < (SNAP_HALF + SNAP_FULL) / 2) {
+    snapDrawer(SNAP_HALF);
+  } else {
+    snapDrawer(SNAP_FULL);
+  }
+});
+
 function toggleDrawer() {
-  drawerOpen = !drawerOpen;
-  document.getElementById('drawer').classList.toggle('expanded', drawerOpen);
-  setTimeout(() => map.invalidateSize(), 350);
+  const h = drawer.offsetHeight;
+  snapDrawer(h <= SNAP_CLOSED + 10 ? SNAP_HALF : SNAP_CLOSED);
 }
 
 function openDrawer() {
   drawerOpen = true;
-  document.getElementById('drawer').classList.add('expanded');
-  setTimeout(() => map.invalidateSize(), 350);
+  snapDrawer(SNAP_HALF);
 }
 
 function setDrawerContent(html) {
   document.getElementById('drawerContent').innerHTML = html;
+}
+
+// ==================== SEARCH THIS AREA ====================
+let mapMoved = false;
+const searchAreaBtn = document.getElementById('searchAreaBtn');
+
+map.on('movestart', () => {
+  if (!mapMoved) {
+    mapMoved = true;
+    searchAreaBtn.classList.add('visible');
+  }
+});
+
+function searchThisArea() {
+  mapMoved = false;
+  searchAreaBtn.classList.remove('visible');
+  const c = map.getCenter();
+  fetchNearby(c.lat, c.lng);
+  showToast('🔍 Searching this area...');
 }
 
 // ==================== TOAST ====================
@@ -1393,6 +1791,8 @@ function getDemoData(lat, lon) {
     { dlat: 0.08, dlon: 0.12, name: 'Crystal Spring', type: 'water', tags: { natural: 'spring', name: 'Crystal Spring', drinking_water: 'yes' } },
     { dlat: -0.10, dlon: 0.06, name: 'Redrock Canyon Trail', type: 'trail', tags: { highway: 'path', surface: 'rock', name: 'Redrock Canyon Trail' } },
     { dlat: 0.03, dlon: -0.15, name: 'Wilderness Camp Alpha', type: 'camp', tags: { tourism: 'camp_site', name: 'Wilderness Camp Alpha', fee: 'no' } },
+    { dlat: -0.07, dlon: 0.11, name: 'Desert Pines Shooting Range', type: 'shooting', tags: { sport: 'shooting', name: 'Desert Pines Shooting Range', fee: 'yes', indoor: 'no', access: 'yes' } },
+    { dlat: 0.09, dlon: -0.07, name: 'BLM Open Range — Dispersed Shooting', type: 'shooting', tags: { sport: 'shooting', name: 'BLM Open Range — Dispersed Shooting', fee: 'no', access: 'yes', operator: 'BLM' } },
   ];
   return offsets.map((o, i) => ({
     id: 9000 + i, lat: lat + o.dlat, lon: lon + o.dlon,
@@ -1418,6 +1818,7 @@ setTimeout(() => {
 // Expose all functions so inline onclick handlers can find them
 window.doSearch = doSearch;
 window.setFilter = setFilter;
+window.setFeeFilter = setFeeFilter;
 window.setLayer = setLayer;
 window.locateMe = locateMe;
 window.toggleDrawer = toggleDrawer;
@@ -1432,6 +1833,7 @@ window.downloadArea = downloadArea;
 window.downloadTiles = downloadTiles;
 window.getResult = getResult;
 window.openSavedDetail = openSavedDetail;
+window.searchThisArea = searchThisArea;
 </script>
 </body>
 </html>
